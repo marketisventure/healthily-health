@@ -48,7 +48,7 @@ export default function TodayTab({ profile, goals, logs, day, actions, storyIsNe
       </section>
 
       {storyIsNew && (
-        <button onClick={onOpenStory} className="flex w-full items-center gap-3 rounded-3xl bg-gradient-to-r from-violet-500 to-blue-500 p-4 text-left text-white shadow-sm">
+        <button onClick={onOpenStory} className="flex w-full items-center gap-3 rounded-3xl bg-ink ring-1 ring-white/10 p-4 text-left text-white shadow-sm">
           <Sparkles aria-hidden="true" />
           <span className="flex-1"><span className="block font-bold">This week’s story is ready</span><span className="text-sm text-white/85">Your coach looked at your week</span></span>
           <span className="rounded-xl bg-white/20 px-3 py-1.5 text-sm font-semibold">Read</span>

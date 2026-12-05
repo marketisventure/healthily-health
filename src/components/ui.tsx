@@ -5,7 +5,7 @@ export function Spinner({ label }: { label: string }) {
   return (
     <div className="grid min-h-dvh place-items-center" role="status" aria-live="polite">
       <div className="flex flex-col items-center gap-3 text-slate-500">
-        <div className="size-10 animate-pulse rounded-full bg-blue-200 dark:bg-blue-900" />
+        <div className="size-10 animate-pulse rounded-full bg-brand-soft dark:bg-brand/30" />
         <span>{label}…</span>
       </div>
     </div>
@@ -49,10 +49,10 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       ref={ref}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none bg-transparent p-0 backdrop:bg-slate-900/40 sm:m-auto sm:max-w-md"
+      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none bg-transparent p-0 backdrop:bg-ink/40 sm:m-auto sm:max-w-md"
       aria-label={title}
     >
-      <div className="animate-rise mx-auto max-h-[90dvh] max-w-md overflow-y-auto rounded-t-3xl bg-slate-50 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-slate-900 sm:rounded-3xl dark:bg-slate-950 dark:text-slate-100">
+      <div className="animate-rise mx-auto max-h-[90dvh] max-w-md overflow-y-auto rounded-t-3xl bg-mist p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-slate-900 sm:rounded-3xl dark:bg-night dark:text-slate-100">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
           <button onClick={onClose} className="grid size-11 place-items-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800" aria-label="Close">
@@ -76,12 +76,12 @@ export function Toast({ toast, onDone }: { toast: ToastData | null; onDone: () =
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-30 flex justify-center px-4" aria-live="polite">
       {toast && (
-        <div key={toast.id} className="animate-rise pointer-events-auto flex min-h-12 items-center gap-4 rounded-2xl bg-slate-900 py-2 pl-5 pr-2 text-sm font-medium text-white shadow-lg dark:bg-white dark:text-slate-900">
+        <div key={toast.id} className="animate-rise pointer-events-auto flex min-h-12 items-center gap-4 rounded-2xl bg-ink py-2 pl-5 pr-2 text-sm font-medium text-white shadow-lg dark:bg-white dark:text-slate-900">
           <span>{toast.text}</span>
           {toast.onUndo && (
             <button
               onClick={() => { toast.onUndo?.(); onDone(); }}
-              className="min-h-10 rounded-xl px-3 font-bold text-blue-300 hover:bg-white/10 dark:text-blue-600"
+              className="min-h-10 rounded-xl px-3 font-bold text-brand-light hover:bg-white/10 dark:text-brand-strong"
             >
               Undo
             </button>
@@ -89,5 +89,26 @@ export function Toast({ toast, onDone }: { toast: ToastData | null; onDone: () =
         </div>
       )}
     </div>
+  );
+}
+
+/** Brand mark: three nested rings for water, sleep and exercise. */
+export function RingsMark({ size = 32, label = 'Healthily Health' }: { size?: number; label?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 72 72" role="img" aria-label={label}>
+      <circle cx="36" cy="36" r="30" fill="none" stroke="var(--color-water)" strokeWidth="7" strokeLinecap="round" strokeDasharray="150 189" transform="rotate(-90 36 36)" />
+      <circle cx="36" cy="36" r="20" fill="none" stroke="var(--color-sleep)" strokeWidth="7" strokeLinecap="round" strokeDasharray="98 126" transform="rotate(-90 36 36)" />
+      <circle cx="36" cy="36" r="10" fill="none" stroke="var(--color-exercise)" strokeWidth="7" strokeLinecap="round" strokeDasharray="46 63" transform="rotate(-90 36 36)" />
+    </svg>
+  );
+}
+
+/** Header logo: mark plus lowercase wordmark. */
+export function Logo() {
+  return (
+    <p className="flex items-center gap-2">
+      <RingsMark size={30} label="" />
+      <span className="font-display text-lg font-extrabold tracking-tight">healthily <span className="font-semibold text-slate-500 dark:text-slate-400">health</span></span>
+    </p>
   );
 }

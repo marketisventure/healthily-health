@@ -48,9 +48,9 @@ export default function LogSheet({ goal, logs, actions, onClose }: { goal: Goal;
         <div className="space-y-2">
           <p className="text-sm font-semibold">Entries</p>
           {entries.length === 0 ? (
-            <p className="rounded-2xl bg-white p-4 text-sm text-slate-500 dark:bg-slate-900">Nothing logged for {relativeDay(day).toLowerCase()} yet. Add an amount above.</p>
+            <p className="rounded-2xl bg-white p-4 text-sm text-slate-500 dark:bg-night-card">Nothing logged for {relativeDay(day).toLowerCase()} yet. Add an amount above.</p>
           ) : (
-            <ul className="divide-y divide-slate-100 rounded-2xl bg-white dark:divide-slate-800 dark:bg-slate-900">
+            <ul className="divide-y divide-slate-100 rounded-2xl bg-white dark:divide-slate-800 dark:bg-night-card">
               {entries.map((l) => <EntryRow key={l.id} log={l} goal={goal} actions={actions} />)}
             </ul>
           )}

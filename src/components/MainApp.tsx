@@ -4,7 +4,7 @@ import { backend } from '../lib';
 import { addDays, today } from '../lib/dates';
 import { amount } from '../lib/habits';
 import type { Goal, HabitLog, Profile, Summary, User } from '../lib/types';
-import { Toast, type ToastData } from './ui';
+import { Logo, Toast, type ToastData } from './ui';
 import TodayTab from './TodayTab';
 import ProgressTab from './ProgressTab';
 import CoachTab from './CoachTab';
@@ -130,9 +130,9 @@ export default function MainApp({ user, profile, onProfileChange }: { user: User
 
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-28">
-      <header className="sticky top-0 z-20 flex items-center justify-between bg-slate-50/90 px-5 pb-2 pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur dark:bg-slate-950/90">
-        <p className="text-lg font-bold tracking-tight">Healthily<span className="text-blue-500"> Health</span></p>
-        <button onClick={() => setSettingsOpen(true)} className="grid size-11 place-items-center rounded-full bg-white ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700" aria-label="Profile and settings">
+      <header className="sticky top-0 z-20 flex items-center justify-between bg-mist/90 px-5 pb-2 pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur dark:bg-night/90">
+        <Logo />
+        <button onClick={() => setSettingsOpen(true)} className="grid size-11 place-items-center rounded-full bg-white ring-1 ring-slate-200 dark:bg-night-card dark:ring-slate-700" aria-label="Profile and settings">
           <UserRound size={20} />
         </button>
       </header>
@@ -159,18 +159,18 @@ export default function MainApp({ user, profile, onProfileChange }: { user: User
         )}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-800 dark:bg-slate-900/95" aria-label="Main">
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-800 dark:bg-night-card/95" aria-label="Main">
         <ul className="mx-auto grid max-w-md grid-cols-3">
           {tabs.map(({ id, label, Icon }) => (
             <li key={id}>
               <button
                 onClick={() => setTab(id)}
                 aria-current={tab === id ? 'page' : undefined}
-                className={`relative flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold ${tab === id ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'}`}
+                className={`relative flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold ${tab === id ? 'text-brand-strong dark:text-brand-light' : 'text-slate-500'}`}
               >
                 <Icon size={22} aria-hidden="true" />
                 {label}
-                {id === 'coach' && storyIsNew && tab !== 'coach' && <span className="absolute right-[calc(50%-18px)] top-3 size-2.5 rounded-full bg-violet-500" aria-label="New story" />}
+                {id === 'coach' && storyIsNew && tab !== 'coach' && <span className="absolute right-[calc(50%-18px)] top-3 size-2.5 rounded-full bg-brand" aria-label="New story" />}
               </button>
             </li>
           ))}

@@ -4,9 +4,9 @@ import { backend } from '../lib';
 import type { Summary } from '../lib/types';
 
 const CARDS = [
-  { key: 'headline', title: 'Your week', Icon: Sparkles, cls: 'from-blue-500 to-violet-500' },
-  { key: 'best_day', title: 'Best day', Icon: CalendarHeart, cls: 'from-violet-500 to-fuchsia-500' },
-  { key: 'next_step', title: 'Try this next week', Icon: Lightbulb, cls: 'from-emerald-500 to-teal-500' },
+  { key: 'headline', title: 'Your week', Icon: Sparkles, cls: 'bg-ink' },
+  { key: 'best_day', title: 'Best day', Icon: CalendarHeart, cls: 'bg-sleep-ink' },
+  { key: 'next_step', title: 'Try this next week', Icon: Lightbulb, cls: 'bg-exercise-ink' },
 ] as const;
 
 export default function CoachTab({ summary, hasLogs, onGenerated, onSeen }: {
@@ -48,7 +48,7 @@ export default function CoachTab({ summary, hasLogs, onGenerated, onSeen }: {
 
       {busy ? (
         <div className="card flex min-h-64 flex-col items-center justify-center gap-3 text-center" role="status" aria-live="polite">
-          <Sparkles className="animate-pulse text-violet-500" size={32} aria-hidden="true" />
+          <Sparkles className="animate-pulse text-brand" size={32} aria-hidden="true" />
           <p className="font-semibold">Your coach is reading your week…</p>
         </div>
       ) : summary ? (
@@ -60,7 +60,7 @@ export default function CoachTab({ summary, hasLogs, onGenerated, onSeen }: {
           >
             {CARDS.map(({ key, title, Icon, cls }, i) => (
               <article key={key} className="w-full shrink-0 px-5" aria-roledescription="slide" aria-label={`${i + 1} of 3: ${title}`}>
-                <div className={`flex min-h-64 flex-col gap-4 rounded-3xl bg-gradient-to-br p-6 text-white shadow-md ${cls}`}>
+                <div className={`flex min-h-64 flex-col gap-4 rounded-3xl p-6 text-white shadow-md ${cls}`}>
                   <div className="flex items-center gap-2 text-sm font-semibold text-white/90"><Icon size={18} aria-hidden="true" />{title}</div>
                   <p className="text-xl font-semibold leading-snug">{summary.content[key]}</p>
                   <p className="mt-auto text-xs text-white/75">{i + 1} / 3</p>
@@ -71,7 +71,7 @@ export default function CoachTab({ summary, hasLogs, onGenerated, onSeen }: {
           <div className="flex justify-center gap-2">
             {CARDS.map((c, i) => (
               <button key={c.key} onClick={() => go(i)} className="grid size-8 place-items-center" aria-label={`Show card ${i + 1}: ${c.title}`} aria-current={active === i}>
-                <span className={`block h-2 rounded-full transition-all ${active === i ? 'w-6 bg-slate-800 dark:bg-white' : 'w-2 bg-slate-300 dark:bg-slate-600'}`} />
+                <span className={`block h-2 rounded-full transition-all ${active === i ? 'w-6 bg-ink dark:bg-white' : 'w-2 bg-slate-300 dark:bg-slate-600'}`} />
               </button>
             ))}
           </div>
@@ -81,7 +81,7 @@ export default function CoachTab({ summary, hasLogs, onGenerated, onSeen }: {
         </section>
       ) : (
         <div className="card flex min-h-56 flex-col items-center justify-center gap-2 text-center">
-          <Sparkles className="text-violet-500" size={32} aria-hidden="true" />
+          <Sparkles className="text-brand" size={32} aria-hidden="true" />
           <p className="font-semibold">No story yet</p>
           <p className="max-w-xs text-sm text-slate-500">{hasLogs ? 'Tap the button below and your coach will sum up your week.' : 'Log a few habits first, or load demo data in Settings, then ask your coach.'}</p>
         </div>

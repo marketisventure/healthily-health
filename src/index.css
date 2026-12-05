@@ -1,14 +1,45 @@
 @import "tailwindcss";
 
+/* Brand tokens: Direction A "Daily Rings". Rings and charts read these through var() in src/lib/habits.ts. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --color-water: #3B82F6;
-  --color-sleep: #8B5CF6;
-  --color-exercise: #22C55E;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #14213D;
+  --color-mist: #F4F6FB;
+  --color-night: #0B1222;
+  --color-night-card: #131C30;
+  --color-brand: #2F5BEA;
+  --color-brand-strong: #2348C7;
+  --color-brand-light: #8FA8FF;
+  --color-brand-soft: #E8EEFD;
+  /* Habit accents follow chakra colours: water = throat blue, sleep = third-eye indigo, exercise = root red-orange */
+  --color-water: #1E88E5;
+  --color-water-ink: #1565C0;
+  --color-water-light: #64B5F6;
+  --color-sleep: #5246C8;
+  --color-sleep-ink: #3F33A3;
+  --color-sleep-light: #A39BF2;
+  --color-exercise: #E4572E;
+  --color-exercise-ink: #B8401C;
+  --color-exercise-light: #FF8A65;
+}
+
+/* Original Direction A habit colours, for comparison: open the app with ?palette=classic */
+:root[data-palette="classic"] {
+  --color-water: #2F80ED;
+  --color-water-ink: #1D5FC0;
+  --color-water-light: #7DB3FF;
+  --color-sleep: #7B61FF;
+  --color-sleep-ink: #5B45D6;
+  --color-sleep-light: #B3A3FF;
+  --color-exercise: #22A861;
+  --color-exercise-ink: #157A45;
+  --color-exercise-light: #5FD592;
 }
 
 html { -webkit-tap-highlight-color: transparent; }
-body { @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100; }
+body { @apply bg-mist text-ink antialiased dark:bg-night dark:text-slate-100; }
+h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
 
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
 .animate-pop { animation: pop 450ms ease-out; }
@@ -25,22 +56,22 @@ body { @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text
 
 @layer components {
   .btn-primary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-slate-900 px-6 font-semibold text-white transition active:scale-[0.98] disabled:opacity-50 dark:bg-white dark:text-slate-900;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand px-6 font-semibold text-white transition hover:bg-brand-strong active:scale-[0.98] disabled:opacity-50;
   }
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-white px-4 font-semibold text-slate-800 ring-1 ring-slate-200 transition active:scale-[0.98] disabled:opacity-50 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-white px-4 font-semibold text-ink ring-1 ring-slate-200 transition active:scale-[0.98] disabled:opacity-50 dark:bg-night-card dark:text-slate-100 dark:ring-slate-700;
   }
   .card {
-    @apply rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100 dark:bg-slate-900 dark:ring-slate-800;
+    @apply rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100 dark:bg-night-card dark:ring-slate-800;
   }
   .input {
-    @apply min-h-12 w-full rounded-2xl border-0 bg-white px-4 text-base ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:ring-slate-700;
+    @apply min-h-12 w-full rounded-2xl border-0 bg-white px-4 text-base ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-brand dark:bg-night-card dark:ring-slate-700;
   }
   .chip {
     @apply inline-flex min-h-11 items-center justify-center rounded-full bg-slate-100 px-4 text-sm font-semibold text-slate-700 transition active:scale-95 dark:bg-slate-800 dark:text-slate-200;
   }
   .chip-on {
-    @apply bg-slate-900 text-white dark:bg-white dark:text-slate-900;
+    @apply bg-ink text-white dark:bg-brand-light dark:text-ink;
   }
 }
-:focus-visible { outline: 2px solid #3B82F6; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }

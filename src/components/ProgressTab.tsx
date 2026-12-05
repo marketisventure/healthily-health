@@ -19,7 +19,7 @@ export default function ProgressTab({ goals, logs, day }: { goals: Goal[] | null
         <h1 className="text-2xl font-bold tracking-tight">Progress</h1>
         <div className="flex rounded-full bg-slate-200/70 p-1 dark:bg-slate-800" role="group" aria-label="Range">
           {([7, 30] as const).map((r) => (
-            <button key={r} onClick={() => setRange(r)} aria-pressed={range === r} className={`min-h-9 rounded-full px-4 text-sm font-semibold ${range === r ? 'bg-white shadow-sm dark:bg-slate-950' : 'text-slate-500'}`}>
+            <button key={r} onClick={() => setRange(r)} aria-pressed={range === r} className={`min-h-9 rounded-full px-4 text-sm font-semibold ${range === r ? 'bg-white shadow-sm dark:bg-night' : 'text-slate-500'}`}>
               {r} days
             </button>
           ))}

@@ -64,7 +64,7 @@ export default function SettingsSheet({ user, profile, goals, onClose, onProfile
 
         <section className="space-y-2">
           <h3 className="text-sm font-semibold">Daily goals</h3>
-          <ul className="divide-y divide-slate-100 rounded-2xl bg-white dark:divide-slate-800 dark:bg-slate-900">
+          <ul className="divide-y divide-slate-100 rounded-2xl bg-white dark:divide-slate-800 dark:bg-night-card">
             {sorted.map((g) => {
               const h = HABITS[g.habit_type];
               return (

@@ -18,20 +18,20 @@ export interface HabitMeta {
 
 export const HABITS: Record<HabitType, HabitMeta> = {
   water: {
-    type: 'water', name: 'Water', color: '#3B82F6',
-    tint: 'bg-blue-50 dark:bg-blue-950/40', text: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-500',
+    type: 'water', name: 'Water', color: 'var(--color-water)',
+    tint: 'bg-water/10 dark:bg-water/15', text: 'text-water-ink dark:text-water-light', bg: 'bg-water',
     defaults: { habit_type: 'water', label: 'Water', target_value: 8, unit: 'glasses', quick_add: 1 },
     step: 1, min: 1, max: 20, presets: [1, 2, 3],
   },
   sleep: {
-    type: 'sleep', name: 'Sleep', color: '#8B5CF6',
-    tint: 'bg-violet-50 dark:bg-violet-950/40', text: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-500',
+    type: 'sleep', name: 'Sleep', color: 'var(--color-sleep)',
+    tint: 'bg-sleep/10 dark:bg-sleep/15', text: 'text-sleep-ink dark:text-sleep-light', bg: 'bg-sleep',
     defaults: { habit_type: 'sleep', label: 'Sleep', target_value: 8, unit: 'hours', quick_add: 0.5 },
     step: 0.5, min: 4, max: 12, presets: [6, 7, 8],
   },
   exercise: {
-    type: 'exercise', name: 'Move', color: '#22C55E',
-    tint: 'bg-green-50 dark:bg-green-950/40', text: 'text-green-600 dark:text-green-500', bg: 'bg-green-500',
+    type: 'exercise', name: 'Move', color: 'var(--color-exercise)',
+    tint: 'bg-exercise/10 dark:bg-exercise/15', text: 'text-exercise-ink dark:text-exercise-light', bg: 'bg-exercise',
     defaults: { habit_type: 'exercise', label: 'Exercise', target_value: 30, unit: 'minutes', quick_add: 10 },
     step: 5, min: 5, max: 180, presets: [10, 20, 30],
   },

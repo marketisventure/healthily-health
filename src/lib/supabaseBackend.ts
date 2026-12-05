@@ -107,7 +107,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       return (data as Summary) ?? null;
     },
     async generateSummary() {
-      const { data, error } = await sb.functions.invoke('weekly-summary', {
+      const { data, error } = await sb.functions.invoke('smooth-action', {
         body: { today: today(), since: addDays(today(), -6) },
       });
       if (error) {

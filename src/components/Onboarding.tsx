@@ -29,7 +29,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-5 py-10">
       <div className="space-y-2">
-        <p className="text-sm font-semibold text-blue-600 dark:text-blue-400">Step 1 of 1</p>
+        <p className="text-sm font-semibold text-brand-strong dark:text-brand-light">Step 1 of 1</p>
         <h1 className="text-3xl font-bold tracking-tight">Set your daily goals</h1>
         <p className="text-slate-600 dark:text-slate-400">Start small. You can change these any time in Settings.</p>
       </div>
@@ -44,10 +44,10 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
                 <p className="text-2xl font-bold tabular-nums" aria-live="polite">{amount(targets[t], h.defaults.unit)}</p>
                 <p className="text-xs text-slate-500">a day</p>
               </div>
-              <button className="grid size-12 place-items-center rounded-full bg-white shadow-sm disabled:opacity-40 dark:bg-slate-900" onClick={() => change(t, -1)} disabled={targets[t] <= h.min} aria-label={`Less ${h.name.toLowerCase()}, currently ${fmt(targets[t])}`}>
+              <button className="grid size-12 place-items-center rounded-full bg-white shadow-sm disabled:opacity-40 dark:bg-night-card" onClick={() => change(t, -1)} disabled={targets[t] <= h.min} aria-label={`Less ${h.name.toLowerCase()}, currently ${fmt(targets[t])}`}>
                 <Minus size={20} />
               </button>
-              <button className="grid size-12 place-items-center rounded-full bg-white shadow-sm disabled:opacity-40 dark:bg-slate-900" onClick={() => change(t, 1)} disabled={targets[t] >= h.max} aria-label={`More ${h.name.toLowerCase()}, currently ${fmt(targets[t])}`}>
+              <button className="grid size-12 place-items-center rounded-full bg-white shadow-sm disabled:opacity-40 dark:bg-night-card" onClick={() => change(t, 1)} disabled={targets[t] >= h.max} aria-label={`More ${h.name.toLowerCase()}, currently ${fmt(targets[t])}`}>
                 <Plus size={20} />
               </button>
             </li>
