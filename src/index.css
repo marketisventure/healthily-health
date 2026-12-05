@@ -45,8 +45,19 @@ h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.01e
 .animate-pop { animation: pop 450ms ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .animate-rise { animation: rise 220ms ease-out; }
+@keyframes confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(.6); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--r)) scale(1); }
+}
+.confetti-piece { animation: confetti 1100ms cubic-bezier(.15,.7,.3,1) forwards; opacity: 0; }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgb(47 91 234 / 0); } 50% { box-shadow: 0 0 0 6px rgb(47 91 234 / .15); } }
+.animate-glow { animation: glow 2.4s ease-in-out infinite; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.animate-fade-up { animation: fade-up 500ms cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-pop, .animate-rise, .animate-pulse { animation: none !important; }
+  .animate-pop, .animate-rise, .animate-pulse, .animate-glow, .animate-fade-up, .confetti-piece { animation: none !important; }
+  .confetti-piece { display: none; }
   * { transition-duration: 0.01ms !important; }
 }
 .snap-cards { scroll-snap-type: x mandatory; }

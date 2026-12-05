@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Flame } from 'lucide-react';
+import { Flame, Sparkles } from 'lucide-react';
 import { HABITS, HABIT_ORDER, amount, fmt } from '../lib/habits';
 import { lastNDays, parseISODate, shortDay } from '../lib/dates';
 import { REST_DAYS_PER_WEEK, dailyTotals, metCount, softStreak } from '../lib/progress';
 import type { Goal, HabitLog } from '../lib/types';
 import { Skeleton } from './ui';
 
-export default function ProgressTab({ goals, logs, day }: { goals: Goal[] | null; logs: HabitLog[]; day: string }) {
+export default function ProgressTab({ goals, logs, day, onLoadDemo }: { goals: Goal[] | null; logs: HabitLog[]; day: string; onLoadDemo: () => Promise<void> }) {
   const [range, setRange] = useState<7 | 30>(7);
+  const [busy, setBusy] = useState(false);
   if (!goals) return <div className="space-y-3 pt-2"><Skeleton className="h-64" /><Skeleton className="h-64" /></div>;
   const days = lastNDays(range, day);
   const sorted = [...goals].sort((a, b) => HABIT_ORDER.indexOf(a.habit_type) - HABIT_ORDER.indexOf(b.habit_type));
@@ -25,6 +26,15 @@ export default function ProgressTab({ goals, logs, day }: { goals: Goal[] | null
           ))}
         </div>
       </div>
+      {logs.length === 0 && (
+        <div className="card animate-fade-up space-y-2 text-center">
+          <p className="font-semibold">Your charts fill in as you log</p>
+          <p className="text-sm text-slate-500">Want to see what a few weeks look like first?</p>
+          <button className="btn-secondary w-full" disabled={busy} onClick={async () => { setBusy(true); await onLoadDemo(); setBusy(false); }}>
+            <Sparkles size={18} aria-hidden="true" /> {busy ? 'Loading…' : 'Load a sample week'}
+          </button>
+        </div>
+      )}
       {sorted.map((g) => <GoalChart key={g.id} goal={g} logs={logs} days={days} day={day} />)}
     </div>
   );

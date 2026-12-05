@@ -20,7 +20,8 @@ headline: one sentence about the week.
 best_day: the best day and why, using real numbers from the data.
 next_step: one small, specific experiment for next week.
 Each field is at most 40 words; together 80 to 120 words. Be kind, never shame missed days, use only numbers given.
-Never diagnose or mention diseases, conditions, medication, supplements, dosing or diets. If there is no data, encourage a first log.`;
+Never diagnose or mention diseases, conditions, medication, supplements, dosing or diets. If there is no data, encourage a first log.
+days_tracked says how many of the 7 days have any log, and first_tracked_day says when logging began. Days before first_tracked_day are before the person started: never count them as missed, and never write "0 of 7" or "0 of 21". If days_tracked is under 3, celebrate a good start instead of judging the week.`;
 
 // Words that must never appear in a summary (no medical claims).
 const BANNED = /\b(diagnos\w*|disease|disorder|insomnia|apnea|diabet\w*|depress\w*|anxiety|medicat\w*|medicine|pill|dose|dosage|supplement\w*|melatonin|caffeine pill|diet|calorie\w*|prescri\w*|symptom\w*)\b/i;
@@ -90,7 +91,10 @@ Deno.serve(async (req) => {
     return { habit: g.habit_type as string, unit: g.unit as string, daily_target: Number(g.target_value), daily_totals: totals.map((v) => Math.round(v * 10) / 10) };
   });
   // Only numbers and weekday names leave Supabase: no names, no emails.
-  const payload = { days: days.map(dayName), habits };
+  const loggedIdx = days.map((_, i) => habits.some((h) => h.daily_totals[i] > 0));
+  const firstIdx = loggedIdx.indexOf(true);
+  const daysTracked = loggedIdx.filter(Boolean).length;
+  const payload = { days: days.map(dayName), habits, days_tracked: daysTracked, first_tracked_day: firstIdx >= 0 ? dayName(days[firstIdx]) : null };
 
   let story: Story | null = null;
   let model = MODEL;
@@ -136,10 +140,18 @@ Deno.serve(async (req) => {
       sleep: 'Try a "screens down" alarm 30 minutes before bed on three nights this week.',
       exercise: 'Try a 10-minute walk right after lunch on three days this week.',
     };
+    const activeDays = firstIdx >= 0 ? 7 - firstIdx : 7;
+    const s = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
     story = any && best
       ? {
-          headline: `You met your ${best.habit} goal on ${best.met} of 7 days this week. Nice work showing up.`,
-          best_day: `Your most consistent habit was ${best.habit}, at ${best.met} of 7 days.`,
+          headline: daysTracked < 3
+            ? `A great start: ${s(daysTracked, 'day')} tracked so far. Every log fills your rings a little more.`
+            : best.met === 0
+              ? `You logged on ${daysTracked} of the last ${activeDays} days. Showing up is the hardest part.`
+              : `You met your ${best.habit} goal on ${s(best.met, 'day')} out of ${activeDays}. Nice work showing up.`,
+          best_day: best.met > 0
+            ? `Your most consistent habit was ${best.habit}, at ${s(best.met, 'day')} on target.`
+            : `You’ve tracked ${s(daysTracked, 'day')} so far. Keep logging and your best day will show up here.`,
           next_step: tips[weakest?.habit ?? 'water'],
         }
       : {

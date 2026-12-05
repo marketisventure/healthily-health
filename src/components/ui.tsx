@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 export function Spinner({ label }: { label: string }) {
@@ -22,13 +22,16 @@ export function ProgressRing({ value, target, color, size = 76, stroke = 9, chil
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const p = Math.max(0, Math.min(value / target, 1));
+  // Start empty and sweep to the real value on first paint, so rings "fill up" when a screen opens.
+  const [shown, setShown] = useState(0);
+  useEffect(() => { const id = requestAnimationFrame(() => setShown(p)); return () => cancelAnimationFrame(id); }, [p]);
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeOpacity={0.15} strokeWidth={stroke} />
         <circle
           cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - p)} style={{ transition: 'stroke-dashoffset 400ms ease-out' }}
+          strokeDasharray={c} strokeDashoffset={c * (1 - shown)} style={{ transition: 'stroke-dashoffset 700ms cubic-bezier(.2,.8,.2,1)' }}
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center">{children}</div>
@@ -110,5 +113,44 @@ export function Logo() {
       <RingsMark size={30} label="" />
       <span className="font-display text-lg font-extrabold tracking-tight">healthily <span className="font-semibold text-slate-500 dark:text-slate-400">health</span></span>
     </p>
+  );
+}
+
+const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** A short buzz on phones that support it. Skipped for people who prefer reduced motion. */
+export function buzz(pattern: number | number[] = 30) {
+  if (!reducedMotion()) navigator.vibrate?.(pattern);
+}
+
+const CONFETTI_COLORS = ['var(--color-water)', 'var(--color-sleep)', 'var(--color-exercise)', 'var(--color-brand)', '#FFC145'];
+
+/** A burst of confetti pieces. Renders nothing for people who prefer reduced motion. */
+export function Confetti({ count = 18, spread = 70, full = false }: { count?: number; spread?: number; full?: boolean }) {
+  const pieces = useMemo(() => Array.from({ length: count }, (_, i) => {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+    const dist = spread * (0.6 + Math.random() * 0.6);
+    return {
+      x: Math.cos(angle) * dist, y: Math.sin(angle) * dist - (full ? 0 : 10),
+      r: Math.random() * 540 - 270, delay: Math.random() * 80,
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length], round: i % 3 === 0,
+    };
+  }), [count, spread, full]);
+  if (reducedMotion()) return null;
+  return (
+    <div className={`pointer-events-none ${full ? 'fixed inset-0 z-40' : 'absolute inset-0'} grid place-items-center overflow-visible`} aria-hidden="true">
+      {pieces.map((p, i) => (
+        <span
+          key={i}
+          className="confetti-piece absolute"
+          style={{
+            background: p.color, borderRadius: p.round ? '999px' : '2px',
+            width: full ? 10 : 7, height: full ? (p.round ? 10 : 14) : (p.round ? 7 : 10),
+            animationDelay: `${p.delay}ms`,
+            ['--x' as string]: `${p.x}px`, ['--y' as string]: `${p.y}px`, ['--r' as string]: `${p.r}deg`,
+          }}
+        />
+      ))}
+    </div>
   );
 }

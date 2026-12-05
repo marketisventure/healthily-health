@@ -9,9 +9,10 @@ const CARDS = [
   { key: 'next_step', title: 'Try this next week', Icon: Lightbulb, cls: 'bg-exercise-ink' },
 ] as const;
 
-export default function CoachTab({ summary, hasLogs, onGenerated, onSeen }: {
-  summary: Summary | null; hasLogs: boolean; onGenerated: (s: Summary) => void; onSeen: () => void;
+export default function CoachTab({ summary, hasLogs, onGenerated, onSeen, onLoadDemo }: {
+  summary: Summary | null; hasLogs: boolean; onGenerated: (s: Summary) => void; onSeen: () => void; onLoadDemo: () => Promise<void>;
 }) {
+  const [loadingDemo, setLoadingDemo] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState(0);
@@ -60,7 +61,7 @@ export default function CoachTab({ summary, hasLogs, onGenerated, onSeen }: {
           >
             {CARDS.map(({ key, title, Icon, cls }, i) => (
               <article key={key} className="w-full shrink-0 px-5" aria-roledescription="slide" aria-label={`${i + 1} of 3: ${title}`}>
-                <div className={`flex min-h-64 flex-col gap-4 rounded-3xl p-6 text-white shadow-md ${cls}`}>
+                <div className={`animate-fade-up flex min-h-64 flex-col gap-4 rounded-3xl p-6 text-white shadow-md ${cls}`} style={{ animationDelay: `${i * 90}ms` }}>
                   <div className="flex items-center gap-2 text-sm font-semibold text-white/90"><Icon size={18} aria-hidden="true" />{title}</div>
                   <p className="text-xl font-semibold leading-snug">{summary.content[key]}</p>
                   <p className="mt-auto text-xs text-white/75">{i + 1} / 3</p>
@@ -83,7 +84,12 @@ export default function CoachTab({ summary, hasLogs, onGenerated, onSeen }: {
         <div className="card flex min-h-56 flex-col items-center justify-center gap-2 text-center">
           <Sparkles className="text-brand" size={32} aria-hidden="true" />
           <p className="font-semibold">No story yet</p>
-          <p className="max-w-xs text-sm text-slate-500">{hasLogs ? 'Tap the button below and your coach will sum up your week.' : 'Log a few habits first, or load demo data in Settings, then ask your coach.'}</p>
+          <p className="max-w-xs text-sm text-slate-500">{hasLogs ? 'Tap the button below and your coach will sum up your week.' : 'Log a few habits first, or load a sample week to see your coach in action.'}</p>
+          {!hasLogs && (
+            <button className="btn-secondary mt-2" disabled={loadingDemo} onClick={async () => { setLoadingDemo(true); await onLoadDemo(); setLoadingDemo(false); }}>
+              {loadingDemo ? 'Loading…' : 'Load a sample week'}
+            </button>
+          )}
         </div>
       )}
 

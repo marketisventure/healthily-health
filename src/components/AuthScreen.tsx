@@ -1,6 +1,39 @@
 import { useState, type FormEvent } from 'react';
-import { backend } from '../lib';
-import { RingsMark } from './ui';
+import { CalendarCheck, Check, Hand, Play, Sparkles } from 'lucide-react';
+import { backend, startInstantDemo } from '../lib';
+import { ProgressRing, RingsMark } from './ui';
+
+const FEATURES = [
+  { Icon: Hand, title: 'One tap to log', text: 'Water, sleep and movement, with Undo if you slip.' },
+  { Icon: CalendarCheck, title: 'Streaks that forgive', text: 'Two rest days a week never break your streak.' },
+  { Icon: Sparkles, title: 'An AI coach', text: 'A friendly story about your week, with one small next step.' },
+];
+
+/** A tiny live preview of the Today screen for the landing hero. */
+function HeroPreview() {
+  const rows = [
+    { name: 'Water', value: 6, target: 8, unit: 'glasses', color: 'var(--color-water)' },
+    { name: 'Sleep', value: 7.5, target: 8, unit: 'hours', color: 'var(--color-sleep)' },
+    { name: 'Move', value: 30, target: 30, unit: 'min', color: 'var(--color-exercise)' },
+  ];
+  return (
+    <div className="animate-fade-up relative mx-auto w-full max-w-xs rotate-[-2deg] rounded-[2rem] bg-white p-4 shadow-xl ring-1 ring-slate-200/70 dark:bg-night-card dark:ring-slate-700" aria-hidden="true" style={{ animationDelay: '120ms' }}>
+      <p className="px-1 text-xs text-slate-500">Good morning, Alex</p>
+      <p className="px-1 pb-2 font-display text-sm font-bold">2 glasses of water to go.</p>
+      <ul className="space-y-2">
+        {rows.map((r) => (
+          <li key={r.name} className="flex items-center gap-3 rounded-2xl bg-mist p-2 dark:bg-night">
+            <ProgressRing value={r.value} target={r.target} color={r.color} size={40} stroke={6}>
+              {r.value >= r.target ? <Check size={18} strokeWidth={3} style={{ color: r.color }} /> : <span className="text-[10px] font-bold">{Math.round((r.value / r.target) * 100)}%</span>}
+            </ProgressRing>
+            <span className="flex-1 text-sm"><span className="font-semibold">{r.name}</span> <span className="text-slate-500">{r.value}/{r.target} {r.unit}</span></span>
+            <span className="grid size-8 place-items-center rounded-full text-lg font-bold leading-none text-white" style={{ background: r.color }}>+</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function AuthScreen() {
   const [mode, setMode] = useState<'signup' | 'signin'>('signup');
@@ -9,6 +42,12 @@ export default function AuthScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+
+  async function tryDemo() {
+    setStarting(true); setError(null);
+    try { await startInstantDemo(); } catch (e) { setError((e as Error).message); setStarting(false); }
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -30,14 +69,39 @@ export default function AuthScreen() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 px-6 py-10">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-6 py-10">
       <div className="space-y-3">
-        <RingsMark size={64} />
-        <h1 className="text-4xl font-extrabold tracking-tight">healthily <span className="font-semibold text-slate-500 dark:text-slate-400">health</span></h1>
-        <p className="text-lg text-slate-600 dark:text-slate-400">Log water, sleep and exercise in one tap. Get a friendly story about your week.</p>
+        <div className="flex items-center gap-2">
+          <RingsMark size={40} />
+          <p className="font-display text-xl font-extrabold tracking-tight">healthily <span className="font-semibold text-slate-500 dark:text-slate-400">health</span></p>
+        </div>
+        <h1 className="text-4xl font-extrabold leading-tight tracking-tight">Small daily habits, <span className="bg-linear-to-r from-water via-sleep to-exercise bg-clip-text text-transparent">closed in one tap.</span></h1>
+        <p className="text-lg text-slate-600 dark:text-slate-400">Set goals for water, sleep and movement, log them in a second, and get a kind weekly story from your AI coach.</p>
       </div>
 
-      <form onSubmit={submit} className="space-y-3" noValidate>
+      <HeroPreview />
+
+      <div className="space-y-2">
+        <button className="btn-primary animate-glow w-full text-lg" onClick={tryDemo} disabled={starting}>
+          <Play size={20} aria-hidden="true" /> {starting ? 'Setting up your demo…' : 'Try it now, no sign-up'}
+        </button>
+        <p className="text-center text-xs text-slate-500">Opens a sample account with two weeks of data. Nothing is saved to our servers.</p>
+      </div>
+
+      <ul className="grid gap-3">
+        {FEATURES.map(({ Icon, title, text }) => (
+          <li key={title} className="flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand-strong dark:bg-brand/20 dark:text-brand-light"><Icon size={20} aria-hidden="true" /></span>
+            <span><span className="block font-semibold">{title}</span><span className="text-sm text-slate-600 dark:text-slate-400">{text}</span></span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="flex items-center gap-3 text-sm text-slate-500" aria-hidden="true">
+        <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />{mode === 'signup' ? 'Or create your account' : 'Sign in to your account'}<span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+      </div>
+
+      <form onSubmit={submit} className="space-y-3" noValidate aria-label={mode === 'signup' ? 'Create your account' : 'Sign in'}>
         <label className="block space-y-1">
           <span className="text-sm font-medium">Email</span>
           <input className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -52,7 +116,7 @@ export default function AuthScreen() {
         </label>
         {error && <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300" role="alert">{error}</p>}
         {notice && <p className="rounded-2xl bg-brand-soft p-3 text-sm text-brand-strong dark:bg-brand/20 dark:text-brand-light" role="status">{notice}</p>}
-        <button className="btn-primary w-full" disabled={busy || !email}>
+        <button className="btn-secondary w-full" disabled={busy || !email}>
           {busy ? 'One moment…' : mode === 'signup' ? 'Create my account' : 'Sign in'}
         </button>
       </form>
@@ -69,6 +133,7 @@ export default function AuthScreen() {
           Demo mode: accounts and data stay in this browser only.
         </p>
       )}
+      <p className="text-center text-xs text-slate-500">Not medical advice. Tips come from public sources like the CDC and NIH.</p>
     </main>
   );
 }

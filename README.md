@@ -17,7 +17,15 @@ Open the address it prints (usually http://localhost:5173). On a phone on the sa
 
 With no `.env` file the app runs in **demo mode**: accounts and data live only in your browser, and the Weekly Story is written by built-in rules instead of OpenAI. Everything else works the same.
 
-**Demo tip:** sign up with any email, press **Start**, then open the profile icon → **Load demo data** to fill 14 days of logs. Then try Progress and Coach.
+**Demo tip:** press **Try it now, no sign-up** on the first screen. It opens a sample account in your browser with goals set, 14 days of logs and a Weekly Story ready to read. Nothing is sent to the server. Press **Create account** in the blue bar to leave the demo.
+
+### 2-minute demo script
+
+1. **Landing (10 s):** the first screen shows what the app does. Press **Try it now**.
+2. **Today (40 s):** tap **+** on Move to close the ring (confetti), then tap **+** on Water until every ring closes ("All rings closed"). Show **Undo** on the toast. Scroll to **Did you know?** and point at the CDC source link.
+3. **Progress (25 s):** switch 7 and 30 days, point at the dashed goal line and the soft streak ("2 rest days a week keep it alive").
+4. **Coach (35 s):** read the 3 Weekly Story cards. Mention that only daily totals, never names or emails, go to the AI, and that it never gives medical advice.
+5. **Close (10 s):** dark mode, CSV export in Settings, works on any phone.
 
 ## What's in it
 
@@ -32,6 +40,9 @@ With no `.env` file the app runs in **demo mode**: accounts and data live only i
 | AI Weekly Story: 3 swipeable cards, max 3 a day, guardrails, "not medical advice" | Done (Supabase Edge Function + OpenAI) |
 | Settings: name, goal targets, demo data, CSV export, clear data, sign out | Done |
 | Accessibility: 44 px targets, 56 px "+", reduced motion, dark mode, screen-reader labels | Done |
+| Instant demo, landing screen, "Did you know?" tips with sources (CDC, NIH, Sleep Foundation) | Done |
+| Celebrations: confetti and a gentle buzz when a ring closes (off with reduced motion) | Done |
+| Coach wording for new users: counts only days since the first log | Done (app and Edge Function) |
 | Reminders, Habit Garden, Thai, PWA install, Ask My Coach | Not yet (parked in the plan) |
 
 ## Connect Supabase and OpenAI (for the real, multi-user version)
@@ -52,11 +63,29 @@ With no `.env` file the app runs in **demo mode**: accounts and data live only i
 
 If OpenAI fails or a reply breaks the guardrails, the function saves a kind, rule-based story instead, so the Coach tab never shows a broken state.
 
+## Share a preview link (Vercel or Netlify)
+
+The app is a static site, so any static host works. `npm run build` puts it in `dist/`.
+
+**Vercel (recommended):**
+1. Push this folder to a private GitHub repo.
+2. On [vercel.com](https://vercel.com), choose **Add New → Project** and import the repo. Vercel detects Vite on its own (build `npm run build`, output `dist`).
+3. Under **Environment Variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the same values as your `.env`). Leave them out to ship a browser-only demo.
+4. Deploy. Every later push gets its own preview link.
+
+Or with no GitHub: `npx vercel` in this folder, then `npx vercel --prod` when you're happy.
+
+**Netlify:** drag the `dist/` folder onto [app.netlify.com/drop](https://app.netlify.com/drop) for an instant link (build with your `.env` in place first).
+
+**After the first deploy:** in Supabase, go to **Authentication → URL Configuration** and add your new address to **Site URL** and **Redirect URLs**, so sign-up emails link back to the live app. The anon key is safe to ship in the browser: row-level security keeps each person's data private.
+
+**If you changed the Edge Function:** re-deploy `supabase/functions/weekly-summary/index.ts` (paste it into the dashboard editor, or `supabase functions deploy weekly-summary`).
+
 ## Scripts
 
 - `npm run dev`: start the app locally
 - `npm run build`: type-check and build to `dist/`
-- `npm test`: run the unit tests (soft streak rules)
+- `npm test`: run the unit tests (soft streaks, Weekly Story wording, tips)
 
 ## Project layout
 
@@ -69,7 +98,8 @@ src/
     supabaseBackend.ts    the real backend
     localBackend.ts       demo mode (browser storage)
     progress.ts           totals and soft-streak rules (+ tests)
-    story.ts              rule-based Weekly Story and the totals sent to AI
+    story.ts              rule-based Weekly Story and the totals sent to AI (+ tests)
+    tips.ts               "Did you know?" tips, each with its source link
     demoData.ts           14 days of sample logs
 supabase/
   migrations/             tables, row-level security, sign-up trigger

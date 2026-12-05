@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Download, LogOut, Minus, Plus } from 'lucide-react';
-import { backend } from '../lib';
+import { backend, exitInstantDemo, isInstantDemo } from '../lib';
 import { addDays, today } from '../lib/dates';
 import { HABITS, HABIT_ORDER, amount } from '../lib/habits';
 import type { Goal, Profile, User } from '../lib/types';
@@ -102,7 +102,7 @@ export default function SettingsSheet({ user, profile, goals, onClose, onProfile
 
         {error && <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
 
-        <button className="btn-secondary w-full" onClick={() => backend.signOut()}><LogOut size={18} aria-hidden="true" /> Sign out</button>
+        <button className="btn-secondary w-full" onClick={() => (isInstantDemo ? exitInstantDemo() : backend.signOut())}><LogOut size={18} aria-hidden="true" /> {isInstantDemo ? 'Leave the demo' : 'Sign out'}</button>
       </div>
     </Sheet>
   );

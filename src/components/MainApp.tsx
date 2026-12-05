@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { BarChart3, Home, Sparkles, UserRound } from 'lucide-react';
-import { backend } from '../lib';
+import { backend, exitInstantDemo, hasCloud, isInstantDemo } from '../lib';
 import { addDays, today } from '../lib/dates';
 import { amount } from '../lib/habits';
 import type { Goal, HabitLog, Profile, Summary, User } from '../lib/types';
-import { Logo, Toast, type ToastData } from './ui';
+import { Logo, Skeleton, Toast, type ToastData } from './ui';
 import TodayTab from './TodayTab';
-import ProgressTab from './ProgressTab';
+// Charts are the heaviest part of the app, so they load only when Progress opens.
+const ProgressTab = lazy(() => import('./ProgressTab'));
 import CoachTab from './CoachTab';
 import SettingsSheet from './SettingsSheet';
 import LogSheet from './LogSheet';
@@ -20,6 +21,8 @@ export interface Actions {
   updateLog: (log: HabitLog, value: number) => Promise<void>;
   deleteLog: (log: HabitLog) => Promise<void>;
   openLogSheet: (goal: Goal) => void;
+  /** Fills the last 14 days with sample logs (replaces the user's logs) */
+  loadDemo: () => Promise<void>;
 }
 
 export default function MainApp({ user, profile, onProfileChange }: { user: User; profile: Profile; onProfileChange: (p: Profile) => void }) {
@@ -115,6 +118,10 @@ export default function MainApp({ user, profile, onProfileChange }: { user: User
       }
     },
     openLogSheet: setSheetGoal,
+    async loadDemo() {
+      try { await backend.loadDemoData(); await reload(); showToast('Loaded a sample week. Take a look around!'); }
+      catch (e) { showToast((e as Error).message); }
+    },
   };
 
   const storyIsNew = !!summary && summary.id !== seenSummaryId;
@@ -137,7 +144,12 @@ export default function MainApp({ user, profile, onProfileChange }: { user: User
         </button>
       </header>
 
-      {backend.mode === 'local' && (
+      {isInstantDemo ? (
+        <div className="mx-5 mb-2 flex items-center justify-between gap-2 rounded-xl bg-brand-soft py-1 pl-3 pr-1 text-xs text-brand-strong dark:bg-brand/20 dark:text-brand-light">
+          <span>You’re exploring a demo. Go ahead and tap things.</span>
+          <button onClick={() => void exitInstantDemo()} className="min-h-9 rounded-lg px-2 font-semibold underline-offset-2 hover:underline">{hasCloud ? 'Create account' : 'Exit demo'}</button>
+        </div>
+      ) : backend.mode === 'local' && (
         <p className="mx-5 mb-2 rounded-xl bg-amber-50 px-3 py-1.5 text-center text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">Demo mode: data stays in this browser</p>
       )}
       {error && (
@@ -149,10 +161,14 @@ export default function MainApp({ user, profile, onProfileChange }: { user: User
 
       <main className="px-5">
         {tab === 'today' && <TodayTab profile={profile} goals={goals} logs={logs} day={day} actions={actions} storyIsNew={storyIsNew} onOpenStory={() => setTab('coach')} />}
-        {tab === 'progress' && <ProgressTab goals={goals} logs={logs} day={day} />}
+        {tab === 'progress' && (
+          <Suspense fallback={<div className="space-y-3 pt-2"><Skeleton className="h-64" /><Skeleton className="h-64" /></div>}>
+            <ProgressTab goals={goals} logs={logs} day={day} onLoadDemo={actions.loadDemo} />
+          </Suspense>
+        )}
         {tab === 'coach' && (
           <CoachTab
-            summary={summary} hasLogs={logs.length > 0}
+            summary={summary} hasLogs={logs.length > 0} onLoadDemo={actions.loadDemo}
             onGenerated={(s) => { setSummary(s); localStorage.setItem('hh-seen-summary', s.id); setSeenSummaryId(s.id); }}
             onSeen={markSeen}
           />
