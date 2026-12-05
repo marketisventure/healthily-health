@@ -39,14 +39,14 @@ With no `.env` file the app runs in **demo mode**: accounts and data live only i
 1. Create a project at [supabase.com](https://supabase.com).
 2. In the SQL editor, run `supabase/migrations/20261205000000_init.sql`. It creates the 4 tables with row-level security (users only ever see their own rows) and a trigger that makes a profile for each new user.
 3. For a demo, turn off **Authentication → Sign In / Providers → Email → Confirm email** so people can sign up instantly.
-4. Deploy the Edge Function and add your OpenAI key as a secret (with the [Supabase CLI](https://supabase.com/docs/guides/cli)):
-   ```bash
-   supabase link --project-ref <your-project-ref>
-   supabase functions deploy weekly-summary
-   supabase secrets set OPENAI_API_KEY=sk-...
-   # optional, defaults to gpt-5-mini
-   supabase secrets set OPENAI_MODEL=<any current small OpenAI model>
-   ```
+4. Deploy the Edge Function and add your OpenAI key.
+   - **In the dashboard (no tools needed):** Edge Functions → Deploy a new function → Via Editor. Name it `weekly-summary`, paste in `supabase/functions/weekly-summary/index.ts`, and deploy. In the function's settings, turn off "Verify JWT" (the function checks the user's session itself). Then go to Edge Functions → Secrets and add `OPENAI_API_KEY`. Optionally add `OPENAI_MODEL` (defaults to `gpt-5-mini`).
+   - **Or with the [Supabase CLI](https://supabase.com/docs/guides/cli):**
+     ```bash
+     supabase link --project-ref <your-project-ref>
+     supabase functions deploy weekly-summary
+     supabase secrets set OPENAI_API_KEY=sk-...
+     ```
    The key lives only in Supabase. The browser never calls OpenAI, and only daily totals (no names or emails) are sent.
 5. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Supabase → Project Settings → API). Restart `npm run dev`.
 

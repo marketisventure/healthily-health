@@ -58,14 +58,13 @@ Deno.serve(async (req) => {
   const auth = req.headers.get('Authorization');
   if (!auth) return json({ error: 'Please sign in again.' }, 401);
 
-  // A client that acts as the user, so row-level security still applies to reads.
-  const userClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
-    global: { headers: { Authorization: auth } },
+  // Verify the user's session token here (works with both legacy and new Supabase API keys).
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    auth: { persistSession: false },
   });
-  const { data: { user } } = await userClient.auth.getUser();
+  const jwt = auth.replace(/^Bearer\s+/i, '');
+  const { data: { user } } = await admin.auth.getUser(jwt);
   if (!user) return json({ error: 'Please sign in again.' }, 401);
-  // A service client for writing the summary (users can't insert summaries themselves).
-  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
   let body: { today?: unknown } = {};
   try { body = await req.json(); } catch { /* use defaults */ }
@@ -80,8 +79,8 @@ Deno.serve(async (req) => {
   }
 
   const [{ data: goals }, { data: logs }] = await Promise.all([
-    userClient.from('goals').select('id, habit_type, unit, target_value'),
-    userClient.from('habit_logs').select('goal_id, value, logged_for').gte('logged_for', days[0]).lte('logged_for', todayISO),
+    admin.from('goals').select('id, habit_type, unit, target_value').eq('user_id', user.id),
+    admin.from('habit_logs').select('goal_id, value, logged_for').eq('user_id', user.id).gte('logged_for', days[0]).lte('logged_for', todayISO),
   ]);
 
   const habits = (goals ?? []).map((g) => {

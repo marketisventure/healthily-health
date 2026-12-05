@@ -1,2 +1,3 @@
 [functions.weekly-summary]
-verify_jwt = true
+# The function checks the user's session itself, so the gateway check is not needed.
+verify_jwt = false
