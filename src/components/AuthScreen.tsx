@@ -69,7 +69,8 @@ export default function AuthScreen() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-6 py-10">
+    <main className="mx-auto grid min-h-dvh max-w-md items-center gap-16 px-6 py-10 lg:max-w-5xl lg:grid-cols-[1fr_1fr] lg:items-start lg:px-10 lg:py-16">
+     <div className="flex flex-col gap-8">
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <RingsMark size={40} />
@@ -79,7 +80,7 @@ export default function AuthScreen() {
         <p className="text-lg text-slate-600 dark:text-slate-400">Set goals for water, sleep and movement, log them in a second, and get a kind weekly story from your AI coach.</p>
       </div>
 
-      <HeroPreview />
+      <div className="lg:hidden"><HeroPreview /></div>
 
       <div className="space-y-2">
         <button className="btn-primary animate-glow w-full text-lg" onClick={tryDemo} disabled={starting}>
@@ -134,6 +135,11 @@ export default function AuthScreen() {
         </p>
       )}
       <p className="text-center text-xs text-slate-500">Not medical advice. Tips come from public sources like the CDC and NIH.</p>
+     </div>
+     <div className="relative hidden lg:sticky lg:top-28 lg:block lg:self-start lg:pt-16">
+       <div className="absolute inset-0 -z-10 m-auto size-96 rounded-full bg-linear-to-br from-water/25 via-sleep/20 to-exercise/25 blur-3xl" aria-hidden="true" />
+       <div className="origin-center scale-125"><HeroPreview /></div>
+     </div>
     </main>
   );
 }
