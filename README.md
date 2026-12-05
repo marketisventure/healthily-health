@@ -79,7 +79,7 @@ Or with no GitHub: `npx vercel` in this folder, then `npx vercel --prod` when yo
 
 **After the first deploy:** in Supabase, go to **Authentication → URL Configuration** and add your new address to **Site URL** and **Redirect URLs**, so sign-up emails link back to the live app. The anon key is safe to ship in the browser: row-level security keeps each person's data private.
 
-**If you changed the Edge Function:** re-deploy `supabase/functions/weekly-summary/index.ts` (paste it into the dashboard editor, or `supabase functions deploy weekly-summary`).
+**If you changed the Edge Function:** re-deploy `supabase/functions/weekly-summary/index.ts`: open the function in the Supabase dashboard (its slug is the one `src/lib/supabaseBackend.ts` invokes), replace the code with this file and press Deploy.
 
 ## Scripts
 
