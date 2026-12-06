@@ -2,6 +2,9 @@
 
 A mobile-first web app: set daily goals for water, sleep and exercise, log them in one tap, see your progress, and get a friendly AI **Weekly Story** with one next step.
 
+**Live app:** https://healthily-health.vercel.app (press **Try it now, no sign-up**)  
+**Demo video:** https://www.loom.com/share/7e60b375d487435394021d3d76ee4953
+
 Built from the Healthily Health PRD (MVP) and Hackathon Execution Plan.
 
 ## Run it locally (2 minutes)
